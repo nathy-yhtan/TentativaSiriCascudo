@@ -7,6 +7,7 @@ using System.Text;
 using TentativaSiriCascudo.Data;
 using TentativaSiriCascudo.Repositories;
 using TentativaSiriCascudo.Services;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +15,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 
 
 //❗SWAGGER❗
@@ -61,19 +61,40 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidateAudience = true, //valida para qm o token foi criado
             ValidAudience = builder.Configuration["Jwt:Audience"]
-        }; 
+        };
     });
 
 //❗CONFIGURAÇÃO DO BOTÃO NO SWAGGER❗
 
-builder.Services.AddSwaggerGen(c=>
+builder.Services.AddSwaggerGen(c =>
 {
-    //criar o botao uthorize no swagger
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme)
+
+    //criando botao uthorize no swagger
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Name="Authorizatiom"
-    }
-}
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Bearer {seu token}"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {   
+                Type = ReferenceType.SecurityScheme,
+                Id="Bearer"
+                } //define a chave do dicionario
+            },
+            new String[]{}
+        }
+    });
+});
 
 
 
@@ -84,7 +105,6 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
 
 
     //❗ADICIONANDO ❗
@@ -93,6 +113,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseAuthorization();
 

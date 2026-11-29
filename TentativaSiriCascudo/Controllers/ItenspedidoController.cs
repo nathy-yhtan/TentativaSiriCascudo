@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TentativaSiriCascudo.DTOs;
 using TentativaSiriCascudo.Repositories;
@@ -27,6 +28,7 @@ namespace TentativaSiriCascudo.Controllers
         public async Task<IActionResult> Get() => Ok(await _service.ListarTudo());
 
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Post(ItenspedidoDTO itenspedidoDTO)
         {

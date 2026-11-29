@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using TentativaSiriCascudo.Services;
 using TentativaSiriCascudo.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
 //quem recebe as requisisoes e etreca ao serviço
 namespace TentativaSiriCascudo.Controllers
@@ -27,6 +28,7 @@ namespace TentativaSiriCascudo.Controllers
         public async Task<IActionResult> Get() => Ok(await _service.ListarTudo());
 
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Post(FornecedorDTO fornecedorDTO)
         {
