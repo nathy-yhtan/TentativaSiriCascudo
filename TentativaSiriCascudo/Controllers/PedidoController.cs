@@ -31,7 +31,7 @@ namespace TentativaSiriCascudo.Controllers
         public async Task<IActionResult> Get() => Ok(await _service.ListarTudo());
 
 
-        [Authorize]
+        //[Authorize]
         [HttpPost]
         public async Task<IActionResult> Post(PedidoDTO pedidoDTO)
         {

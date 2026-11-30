@@ -1,0 +1,336 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siri Cascudo</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .hero-header {
+            background: linear-gradient(0deg, #895129, #E08543);
+            color: #FAF9F6;
+            padding: 2rem 1rem;
+        }
+
+        .card-produto {
+            transition: transform 0.2s;
+        }
+
+            .card-produto:hover {
+                transform: translateY(-4px);
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <header class="hero-header text-center mb-4 shadow">
+        <h1>Siri Cascudo</h1>
+    </header>
+
+    <div class="container pb-5">
+
+        <!-- Configuração da URL da API -->
+        <!--<div class="alert alert-info d-flex align-items-center justify-content-between mb-4 shadow-sm">
+            <div>
+                <i class="bi bi-gear-fill me-2"></i><strong>API Endpoint:</strong>
+                <span id="api-url-label">https://localhost:7235</span>
+            </div>
+            <button class="btn btn-sm btn-outline-dark" onclick="alterarUrlApi()">Alterar Porta/URL</button>
+        </div>-->
+
+        <div class="row g-4">
+
+            <!-- Coluna da Esquerda: Vitrine de Produtos -->
+            <div class="col-lg-7">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold mb-0"><i class="bi bi-card-heading text-danger"></i> Cardápio</h3>
+                    <button class="btn btn-sm btn-outline-primary" onclick="carregarProdutos()">
+                        <i class="bi bi-arrow-clockwise"></i> Atualizar
+                    </button>
+                </div>
+
+                <!-- Grid de Cards de Produtos -->
+                <div id="grid-produtos" class="row row-cols-1 row-cols-md-2 g-3">
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-danger" role="status"></div>
+                        <p class="mt-2 text-muted">Carregando cardápio da API...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna da Direita: Carrinho de Compras -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                    <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center py-3">
+                        <span><i class="bi bi-cart4 me-2"></i> Carrinho de Compras</span>
+                        <span id="badge-carrinho-qtd" class="badge bg-danger">0 itens</span>
+                    </div>
+                    <div class="card-body">
+
+                        <!-- Form da Mesa -->
+                        <div class="mb-3">
+                            <label for="num-mesa" class="form-label fw-semibold">Número da Mesa:</label>
+                            <input type="number" class="form-control" id="num-mesa" placeholder="Ex: 1, 2, 3..." min="1" value="1">
+                        </div>
+
+                        <!-- Lista dos Itens do Carrinho -->
+                        <div id="lista-carrinho" class="list-group list-group-flush mb-3" style="max-height: 250px; overflow-y: auto;">
+                            <p class="text-muted text-center py-4 mb-0">Seu carrinho está vazio.</p>
+                        </div>
+
+                        <hr>
+
+                        <!-- Total e Ação -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fs-5 fw-bold">Total:</span>
+                            <span id="valor-total" class="fs-4 fw-bold text-success">R$ 0,00</span>
+                        </div>
+
+                        <button id="btn-finalizar" class="btn btn-danger w-100 py-2 fw-bold" onclick="finalizarPedido()" disabled>
+                            <i class="bi bi-check-circle-fill me-1"></i> Finalizar Pedido
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Seção Inferior: Histórico de Pedidos -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center py-3">
+                        <h4 class="mb-0 fs-5"><i class="bi bi-clock-history me-2"></i> Histórico de Pedidos Gravados</h4>
+                        <button class="btn btn-sm btn-light" onclick="carregarHistorico()">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Recarregar Histórico
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID Pedido</th>
+                                        <th>Mesa</th>
+                                        <th>Data / Hora</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-pedidos">
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">Carregando histórico...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let API_BASE_URL = "https://localhost:7235"; // Porta padrão do launchSettings.json
+        let carrinho = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            carregarProdutos();
+            carregarHistorico();
+        });
+
+        function alterarUrlApi() {
+            const novaUrl = prompt("Informe a URL Base da sua API:", API_BASE_URL);
+            if (novaUrl) {
+                API_BASE_URL = novaUrl.replace(/\/$/, "");
+                document.getElementById("api-url-label").innerText = API_BASE_URL;
+                carregarProdutos();
+                carregarHistorico();
+            }
+        }
+
+        // 1. GET /api/Produto (Vitrine)
+        async function carregarProdutos() {
+            const gridContainer = document.getElementById("grid-produtos");
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/Produto`);
+                if (!response.ok) throw new Error("Erro ao consultar a API de Produtos");
+
+                const produtos = await response.json();
+                gridContainer.innerHTML = "";
+
+                if (produtos.length === 0) {
+                    gridContainer.innerHTML = `<div class="col-12"><div class="alert alert-warning">Nenhum produto cadastrado no banco de dados.</div></div>`;
+                    return;
+                }
+
+                produtos.forEach(prod => {
+                    gridContainer.innerHTML += `
+                            <div class="col">
+                                <div class="card h-100 shadow-sm border-0 card-produto">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div>
+                                            <h5 class="card-title fw-bold text-dark">${prod.nome}</h5>
+                                            <p class="card-text text-success fs-5 fw-bold mb-3">R$ ${prod.preco.toFixed(2).replace('.', ',')}</p>
+                                        </div>
+                                        <button class="btn btn-outline-danger w-100" onclick="adicionarAoCarrinho(${prod.id}, '${prod.nome}', ${prod.preco})">
+                                            <i class="bi bi-cart-plus me-1"></i> Adicionar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                });
+            } catch (err) {
+                gridContainer.innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                Não foi possível conectar à API em <strong>${API_BASE_URL}</strong>. Verifique se a aplicação C# está rodando no Visual Studio (F5).
+                            </div>
+                        </div>`;
+            }
+        }
+
+        // Lógica do Carrinho de Compras
+        function adicionarAoCarrinho(id, nome, preco) {
+            const itemExistente = carrinho.find(item => item.id === id);
+            if (itemExistente) {
+                itemExistente.qtd += 1;
+            } else {
+                carrinho.push({ id, nome, preco, qtd: 1 });
+            }
+            renderizarCarrinho();
+        }
+
+        function alterarQuantidade(id, delta) {
+            const item = carrinho.find(item => item.id === id);
+            if (item) {
+                item.qtd += delta;
+                if (item.qtd <= 0) {
+                    carrinho = carrinho.filter(i => i.id !== id);
+                }
+            }
+            renderizarCarrinho();
+        }
+
+        function renderizarCarrinho() {
+            const container = document.getElementById("lista-carrinho");
+            const btnFinalizar = document.getElementById("btn-finalizar");
+            const badgeQtd = document.getElementById("badge-carrinho-qtd");
+            let total = 0;
+            let totalItens = 0;
+
+            if (carrinho.length === 0) {
+                container.innerHTML = `<p class="text-muted text-center py-4 mb-0">Seu carrinho está vazio.</p>`;
+                btnFinalizar.disabled = true;
+                badgeQtd.innerText = "0 itens";
+                document.getElementById("valor-total").innerText = "R$ 0,00";
+                return;
+            }
+
+            container.innerHTML = "";
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.qtd;
+                total += subtotal;
+                totalItens += item.qtd;
+
+                container.innerHTML += `
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                            <div>
+                                <div class="fw-semibold">${item.nome}</div>
+                                <small class="text-muted">R$ ${item.preco.toFixed(2).replace('.', ',')} un.</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <button class="btn btn-sm btn-light border px-2 py-0 me-2" onclick="alterarQuantidade(${item.id}, -1)">-</button>
+                                <span class="fw-bold me-2">${item.qtd}</span>
+                                <button class="btn btn-sm btn-light border px-2 py-0 me-3" onclick="alterarQuantidade(${item.id}, 1)">+</button>
+                                <span class="fw-bold text-dark me-2">R$ ${subtotal.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                        </div>
+                    `;
+            });
+
+            badgeQtd.innerText = `${totalItens} item(ns)`;
+            document.getElementById("valor-total").innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            btnFinalizar.disabled = false;
+        }
+
+        // 2. POST /api/Pedidos
+        async function finalizarPedido() {
+            const nMesa = parseInt(document.getElementById("num-mesa").value);
+            if (!nMesa || nMesa <= 0) {
+                alert("Por favor, informe um número de mesa válido!");
+                return;
+            }
+
+            const payloadPedido = {
+                dataHora: new Date().toISOString(),
+                nMesa: nMesa
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/Pedidos`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payloadPedido)
+                });
+
+                if (response.ok) {
+                    alert("🎉 Pedido gravado no banco de dados com sucesso!");
+                    carrinho = [];
+                    renderizarCarrinho();
+                    carregarHistorico();
+                } else {
+                    const errText = await response.text();
+                    alert(`Falha ao registrar pedido (${response.status}): ${errText}`);
+                }
+            } catch (err) {
+                alert(`Erro de conexão com a API: ${err.message}`);
+            }
+        }
+
+        // 3. GET /api/Pedidos (Histórico)
+        async function carregarHistorico() {
+            const tabelaBody = document.getElementById("tabela-pedidos");
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/Pedidos`);
+                if (!response.ok) throw new Error("Não foi possível buscar os pedidos.");
+
+                const pedidos = await response.json();
+                tabelaBody.innerHTML = "";
+
+                if (pedidos.length === 0) {
+                    tabelaBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Nenhum pedido registrado até o momento.</td></tr>`;
+                    return;
+                }
+
+                pedidos.forEach(ped => {
+                    const dataFmt = new Date(ped.dataHora || ped.data_pedido || Date.now()).toLocaleString('pt-BR');
+                    tabelaBody.innerHTML += `
+                            <tr>
+                                <td><span class="badge bg-dark">#${ped.id || ped.id_pedido || '-'}</span></td>
+                                <td><span class="fw-semibold">Mesa ${ped.nMesa || ped.n_mesa_pedido || '-'}</span></td>
+                                <td>${dataFmt}</td>
+                                <td><span class="badge bg-success">Registrado</span></td>
+                            </tr>
+                        `;
+                });
+            } catch (err) {
+                tabelaBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-danger">Erro ao carregar histórico da API.</td></tr>`;
+            }
+        }
+    </script>
+</body>
+</html>

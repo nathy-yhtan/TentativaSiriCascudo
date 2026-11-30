@@ -30,9 +30,20 @@ namespace TentativaSiriCascudo.Repositories
         //salvar no B.D.
         public async Task Adicionar(Fornecedor fornecedor)
         {
-            await _context.Fornecedores.AddAsync(fornecedor);
+            try
+            {
+                await _context.Fornecedores.AddAsync(fornecedor);
 
-            await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+{
+                // Inspect this message in your debugger or logs
+                var innerMessage = ex.InnerException?.Message ?? ex.Message;
+                Console.WriteLine(innerMessage);
+                throw;
+            }
+            
         }
 
     }

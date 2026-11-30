@@ -15,7 +15,7 @@ namespace TentativaSiriCascudo.Models
 
         [Required]
         [MaxLength(100)]
-        public string Nome { get; set; }
+        public string Nome { get; set; } = string.Empty;
 
 
         [Required]
@@ -25,7 +25,7 @@ namespace TentativaSiriCascudo.Models
 
         [Required]
         [MaxLength(100)]
-        public string Endereco { get; set; }
+        public string Endereco { get; set; } = string.Empty;
 
     }
 
