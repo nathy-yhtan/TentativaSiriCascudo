@@ -37,14 +37,38 @@ namespace TentativaSiriCascudo.Repositories
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException ex)
-{
+            {
                 // Inspect this message in your debugger or logs
                 var innerMessage = ex.InnerException?.Message ?? ex.Message;
                 Console.WriteLine(innerMessage);
                 throw;
             }
-            
+
         }
+
+
+        //buscar no B.D.
+        public async Task<Fornecedor?> Buscar(int id)
+        {
+            return await _context.Fornecedores.FindAsync(id);
+        }
+
+
+        //put
+        public async Task Atualizar(Fornecedor fornecedor)
+        {
+            _context.Fornecedores.Update(fornecedor);
+            await _context.SaveChangesAsync();
+        }
+
+
+        //delete
+        public async Task Remover(Fornecedor fornecedor)
+        {
+            _context.Fornecedores.Remove(fornecedor);
+            await _context.SaveChangesAsync();
+        }
+
 
     }
 }

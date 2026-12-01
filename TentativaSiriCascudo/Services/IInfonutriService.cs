@@ -12,6 +12,10 @@ namespace TentativaSiriCascudo.Services
 
         Task Criar(InfonutriDTO infonutriDTO);
 
+        Task Atualizar(int id, InfonutriDTO infonutriDTO);
+
+        Task Remover(int id);
+
     }
 
 }

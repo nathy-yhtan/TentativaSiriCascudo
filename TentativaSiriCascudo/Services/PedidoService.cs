@@ -35,5 +35,37 @@ namespace TentativaSiriCascudo.Services
 
         }
 
+
+        //put
+        public async Task Atualizar(int id, PedidoDTO pedidoDTO)
+        {
+            var pedido = await _repository.Buscar(id);
+
+            if (pedido == null)
+            {
+                throw new Exception("Pedido não encontrado");
+            }
+
+            pedido.DataHora = pedidoDTO.DataHora;
+            pedido.NMesa = pedidoDTO.NMesa;
+
+            await _repository.Atualizar(pedido);
+        }
+
+
+        //delete
+        public async Task Remover(int id)
+        {
+            var pedido = await _repository.Buscar(id);
+
+            if (pedido == null)
+            {
+                throw new Exception("Pedido não encontrado");
+            }
+
+            await _repository.Remover(pedido);
+        }
+
+
     }
 }

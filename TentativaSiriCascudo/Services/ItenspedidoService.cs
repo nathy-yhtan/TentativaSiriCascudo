@@ -37,5 +37,37 @@ namespace TentativaSiriCascudo.Services
         }
 
 
+        //put
+        public async Task Atualizar(int id, ItenspedidoDTO itenspedidoDTO)
+        {
+            var itenspedido = await _repository.Buscar(id);
+
+            if (itenspedido == null)
+            {
+                throw new Exception("Item do pedido não encontrado");
+            }
+
+            itenspedido.Qtd = itenspedidoDTO.Qtd;
+            itenspedido.ProdutoId = itenspedidoDTO.ProdutoId;
+            itenspedido.PedidoId = itenspedidoDTO.PedidoId;
+
+            await _repository.Atualizar(itenspedido);
+        }
+
+
+        //delete
+        public async Task Remover(int id)
+        {
+            var itenspedido = await _repository.Buscar(id);
+
+            if (itenspedido == null)
+            {
+                throw new Exception("Item do pedido não encontrado");
+            }
+
+            await _repository.Remover(itenspedido);
+        }
+
+
     }
 }

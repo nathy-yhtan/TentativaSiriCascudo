@@ -34,5 +34,29 @@ namespace TentativaSiriCascudo.Repositories
             await _context.SaveChangesAsync();
         }
 
+
+        //buscar no banco
+        public async Task<Pedido?> Buscar(int id)
+        {
+            return await _context.Pedidos.FindAsync(id);
+        }
+
+
+        //put
+        public async Task Atualizar(Pedido pedido)
+        {
+            _context.Pedidos.Update(pedido);
+            await _context.SaveChangesAsync();
+        }
+
+
+        //delete
+        public async Task Remover(Pedido pedido)
+        {
+            _context.Pedidos.Remove(pedido);
+            await _context.SaveChangesAsync();
+        }
+
+
     }
 }

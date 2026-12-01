@@ -12,5 +12,14 @@ namespace TentativaSiriCascudo.Repositories
         //regra pra criar novos registros
         Task Adicionar(Produto produto);
 
+
+        Task<Produto?> Buscar(int id);
+
+
+        Task Atualizar(Produto produto);
+
+
+        Task Remover(Produto produto);
+
     }
 }

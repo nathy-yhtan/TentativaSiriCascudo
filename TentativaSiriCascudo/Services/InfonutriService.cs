@@ -37,6 +37,37 @@ namespace TentativaSiriCascudo.Services
 
         }
 
+
+        //put
+        public async Task Atualizar(int id, InfonutriDTO infonutriDTO)
+        {
+            var infonutri = await _repository.Buscar(id);
+
+            if (infonutri == null)
+            {
+                throw new Exception("Informação nutricional não encontrada");
+            }
+
+            infonutri.Nome = infonutriDTO.Nome;
+
+            await _repository.Atualizar(infonutri);
+        }
+
+
+        //delete
+        public async Task Remover(int id)
+        {
+            var infonutri = await _repository.Buscar(id);
+
+            if (infonutri == null)
+            {
+                throw new Exception("Informação nutricional não encontrada");
+            }
+
+            await _repository.Remover(infonutri);
+        }
+
+
     }
 
 }

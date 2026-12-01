@@ -18,6 +18,15 @@ namespace TentativaSiriCascudo.Repositories
         //regra pra criar novos registros
         Task Adicionar(Infonutri infonutri);
 
+
+        Task<Infonutri?> Buscar(int id);
+
+
+        Task Atualizar(Infonutri infonutri);
+
+
+        Task Remover(Infonutri infonutri);
+
     }
 
 }

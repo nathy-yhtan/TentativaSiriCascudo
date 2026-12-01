@@ -44,6 +44,36 @@ namespace TentativaSiriCascudo.Controllers
             }
         }
 
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(int id, InfonutriDTO infonutriDTO)
+        {
+            try
+            {
+                await _service.Atualizar(id, infonutriDTO);
+                return Ok(new { mensagem = "Informação nutricional atualizada com sucesso" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+        }
+
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                await _service.Remover(id);
+                return Ok(new { mensagem = "Informação nutricional deletada com sucesso" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+        }
+
     }
 
 }

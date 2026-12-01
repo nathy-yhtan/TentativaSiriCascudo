@@ -44,5 +44,35 @@ namespace TentativaSiriCascudo.Controllers
             }
         }
 
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(int id, ProdutoDTO produtoDTO)
+        {
+            try
+            {
+                await _service.Atualizar(id, produtoDTO);
+                return Ok(new { mensagem = "Produto atualizado com sucesso" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+        }
+
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                await _service.Remover(id);
+                return Ok(new { mensagem = "Produto deletado com sucesso" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+        }
+
     }
 }

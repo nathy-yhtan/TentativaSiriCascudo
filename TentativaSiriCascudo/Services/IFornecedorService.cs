@@ -10,5 +10,9 @@ namespace TentativaSiriCascudo.Services
 
         Task Criar(FornecedorDTO fornecedorDTO);
 
+        Task Atualizar(int id, FornecedorDTO fornecedorDTO);
+
+        Task Remover(int id);
+
     }
 }

@@ -36,5 +36,38 @@ namespace TentativaSiriCascudo.Services
 
         }
 
+
+        //put
+        public async Task Atualizar(int id, FornecedorDTO fornecedorDTO)
+        {
+            var fornecedor = await _repository.Buscar(id);
+
+            if (fornecedor == null)
+            {
+                throw new Exception("Fornecedor não encontrado");
+            }
+
+            fornecedor.Nome = fornecedorDTO.Nome;
+            fornecedor.Telefone = fornecedorDTO.Telefone;
+            fornecedor.Endereco = fornecedorDTO.Endereco;
+
+            await _repository.Atualizar(fornecedor);
+        }
+
+
+        //delete
+        public async Task Remover(int id)
+        {
+            var fornecedor = await _repository.Buscar(id);
+
+            if (fornecedor == null)
+            {
+                throw new Exception("Fornecedor não encontrado");
+            }
+
+            await _repository.Remover(fornecedor);
+
+        }
+
     }
 }

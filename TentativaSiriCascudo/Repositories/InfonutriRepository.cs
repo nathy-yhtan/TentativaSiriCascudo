@@ -36,6 +36,30 @@ namespace TentativaSiriCascudo.Repositories
             await _context.SaveChangesAsync();
         }
 
+
+        //buscar no banco
+        public async Task<Infonutri?> Buscar(int id)
+        {
+            return await _context.Infonutris.FindAsync(id);
+        }
+
+
+        //put
+        public async Task Atualizar(Infonutri infonutri)
+        {
+            _context.Infonutris.Update(infonutri);
+            await _context.SaveChangesAsync();
+        }
+
+
+        //delete
+        public async Task Remover(Infonutri infonutri)
+        {
+            _context.Infonutris.Remove(infonutri);
+            await _context.SaveChangesAsync();
+        }
+
+
     }
 
 }

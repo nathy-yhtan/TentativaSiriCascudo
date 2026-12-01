@@ -12,5 +12,17 @@ namespace TentativaSiriCascudo.Repositories
         //regra pra criar novos registros
         Task Adicionar(Fornecedor fornecedor);
 
+
+        //buscar
+        Task<Fornecedor?> Buscar(int id);
+
+
+        //put
+        Task Atualizar(Fornecedor fornecedor);
+
+
+        //delete
+        Task Remover(Fornecedor fornecedor);
+
     }
 }
