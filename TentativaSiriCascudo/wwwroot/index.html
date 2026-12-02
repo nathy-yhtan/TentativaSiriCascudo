@@ -114,6 +114,17 @@
         .spinner-coral {
             color: var(--cor-coral);
         }
+
+        .input-token-custom {
+            border-color: var(--borda-suave);
+            background-color: #FAF8F5;
+            color: var(--cor-carvao);
+        }
+
+            .input-token-custom:focus {
+                border-color: var(--cor-coral);
+                box-shadow: 0 0 0 0.2rem rgba(217, 83, 56, 0.15);
+            }
     </style>
 </head>
 <body>
@@ -124,6 +135,23 @@
     </header>
 
     <div class="container pb-5">
+
+        <!-- TOKEN -->
+        <div class="card card-custom mb-4 p-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <label for="inputToken" class="fw-bold mb-0 d-flex align-items-center" style="color: var(--cor-madeira);">
+                        <i class="bi bi-key-fill icone-destaque me-2 fs-5"></i> Auth JWT:
+                    </label>
+                </div>
+                <div class="col">
+                    <input type="text"
+                           id="inputToken"
+                           class="form-control form-control-sm input-token-custom"
+                           placeholder="Coloque seu token JWT aqui...">
+                </div>
+            </div>
+        </div>
 
         <div class="row g-4">
 

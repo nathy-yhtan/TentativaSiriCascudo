@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     carregarHistorico();
 });
 
-//GET /api/Produto (Vitrine)
+// GET /api/Produto (Vitrine)
 async function carregarProdutos() {
     const gridContainer = document.getElementById("grid-produtos");
     try {
@@ -49,7 +49,7 @@ async function carregarProdutos() {
     }
 }
 
-//CARRINHO
+// CARRINHO
 function adicionarAoCarrinho(id, nome, preco) {
     const itemExistente = carrinho.find(item => item.id === id);
     if (itemExistente) {
@@ -113,8 +113,16 @@ function renderizarCarrinho() {
     btnFinalizar.disabled = false;
 }
 
-//POST /api/Pedidos
+// POST /api/Pedidos (com envio do Token JWT)
 async function finalizarPedido() {
+    const tokenBruto = document.getElementById('inputToken').value.trim();
+    const token = tokenBruto.replace(/^Bearer\s+/i, "");
+
+    if (!token) {
+        alert("🔒 Acesso negado: cole o token JWT no campo indicado antes de finalizar.");
+        return;
+    }
+
     const nMesa = parseInt(document.getElementById("num-mesa").value);
     if (!nMesa || nMesa <= 0) {
         alert("Por favor, informe um número de mesa válido!");
@@ -129,7 +137,10 @@ async function finalizarPedido() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/Pedidos`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
             body: JSON.stringify(payloadPedido)
         });
 
@@ -138,6 +149,8 @@ async function finalizarPedido() {
             carrinho = [];
             renderizarCarrinho();
             carregarHistorico();
+        } else if (response.status === 401) {
+            alert("❌ Token inválido ou expirado (Erro 401). Gere um novo token no Swagger e cole novamente.");
         } else {
             const errText = await response.text();
             alert(`Falha ao registrar pedido (${response.status}): ${errText}`);
@@ -147,7 +160,7 @@ async function finalizarPedido() {
     }
 }
 
-//GET /api/Pedidos (Histórico)
+// GET /api/Pedidos (Histórico)
 async function carregarHistorico() {
     const tabelaBody = document.getElementById("tabela-pedidos");
     try {
@@ -162,7 +175,7 @@ async function carregarHistorico() {
             return;
         }
 
-        //MAIS RECENTE EM CIMA
+        // MAIS RECENTE EM CIMA
         pedidos.sort((a, b) => (b.id || b.id_pedido || 0) - (a.id || a.id_pedido || 0));
 
         pedidos.forEach(ped => {
