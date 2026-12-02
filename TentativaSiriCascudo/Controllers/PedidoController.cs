@@ -31,7 +31,7 @@ namespace TentativaSiriCascudo.Controllers
         public async Task<IActionResult> Get() => Ok(await _service.ListarTudo());
 
 
-        //[Authorize]
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Post(PedidoDTO pedidoDTO)
         {
@@ -48,6 +48,7 @@ namespace TentativaSiriCascudo.Controllers
         }
 
 
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(int id, PedidoDTO pedidoDTO)
         {
@@ -63,6 +64,7 @@ namespace TentativaSiriCascudo.Controllers
         }
 
 
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

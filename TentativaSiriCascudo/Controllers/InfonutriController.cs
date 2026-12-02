@@ -45,6 +45,7 @@ namespace TentativaSiriCascudo.Controllers
         }
 
 
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(int id, InfonutriDTO infonutriDTO)
         {
@@ -60,6 +61,7 @@ namespace TentativaSiriCascudo.Controllers
         }
 
 
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
